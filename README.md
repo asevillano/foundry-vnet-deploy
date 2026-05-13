@@ -18,7 +18,7 @@ This skill enables your coding agent to:
 
 ## Usage
 
-The skill works with both **Claude Code** and **GitHub Copilot (VS Code)**.
+The skill works with **Claude Code**, **GitHub Copilot in VS Code**, and **GitHub Copilot CLI**.
 
 ### GitHub Copilot in VS Code
 
@@ -49,6 +49,81 @@ Run the foundry-vnet-deploy skill to deploy Foundry with Agents in a private VNe
 ```
 
 Claude will follow the same step-by-step workflow defined in `SKILL.md`.
+
+### GitHub Copilot CLI (optional alternative to Claude Code)
+
+GitHub Copilot CLI is an alternative terminal-based agent that consumes the same skill format as Claude Code. Use it if you want to run the skill from a plain shell instead of VS Code.
+
+**1. Install GitHub Copilot CLI**
+
+Requires Node.js 22+ and an active GitHub Copilot subscription.
+
+```powershell
+# Install globally with npm
+npm install -g @github/copilot
+
+# Verify the install
+copilot --version
+
+# First-time sign in (opens a browser for device-code auth)
+copilot
+# Then inside the prompt:
+/login
+```
+
+On macOS/Linux you can alternatively use the official install script:
+
+```bash
+curl -fsSL https://github.com/github/copilot-cli/releases/latest/download/install.sh | sh
+```
+
+**2. Install this skill for GitHub Copilot CLI**
+
+GitHub Copilot CLI auto-discovers skills from the user-level skills folder:
+
+| OS | Skills folder |
+|----|---------------|
+| Windows | `%USERPROFILE%\.copilot\skills\` |
+| macOS / Linux | `~/.copilot/skills/` |
+
+The folder must contain a subfolder per skill with at least a `SKILL.md` (and any companion files the skill needs — for this skill: `main.bicep`, `main.bicepparam`, `modules-network-secured/`).
+
+If you cloned this repo, copy or symlink the skill folder:
+
+```powershell
+# Windows — copy
+Copy-Item -Recurse -Force `
+  .\foundry-vnet-deploy `
+  $env:USERPROFILE\.copilot\skills\foundry-vnet-deploy
+
+# Windows — symlink (run as Administrator)
+New-Item -ItemType SymbolicLink `
+  -Path "$env:USERPROFILE\.copilot\skills\foundry-vnet-deploy" `
+  -Target (Resolve-Path .\foundry-vnet-deploy)
+```
+
+```bash
+# macOS / Linux — symlink
+mkdir -p ~/.copilot/skills
+ln -s "$(pwd)/foundry-vnet-deploy" ~/.copilot/skills/foundry-vnet-deploy
+```
+
+**3. Run the skill**
+
+Start a Copilot CLI session from any directory and invoke the skill by name or with a natural-language request:
+
+```powershell
+copilot
+```
+
+Then inside the session:
+
+```
+Use the foundry-vnet-deploy skill to deploy Azure AI Foundry in a private VNet.
+Scenario: new VNet in swedencentral.
+```
+
+Copilot CLI will load `SKILL.md`, run the guided interview, generate the `.bicepparam`, and execute `az deployment group create` in your current shell.
 
 ### Prerequisites
 
